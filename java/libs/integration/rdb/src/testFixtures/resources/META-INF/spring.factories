@@ -1,0 +1,2 @@
+org.springframework.test.context.TestExecutionListener=\
+io.plutex.integration.rdb.testing.internal.reset.DatabaseResetListener
