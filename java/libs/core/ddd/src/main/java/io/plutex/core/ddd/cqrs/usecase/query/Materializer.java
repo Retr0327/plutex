@@ -6,9 +6,9 @@ import io.plutex.core.ddd.usecase.port.in.interactor.UseCase;
 
 /**
  * A {@code Materializer} is an in-port {@link UseCase} on the read side of CQRS that persists
- * projection results for a {@link Query} to read. On receiving an internal domain event, it
- * creates, updates, or deletes the affected {@link io.plutex.core.ddd.cqrs.entity.query.ReadModel
- * ReadModel} in the query database.
+ * projection results for a {@link Query} to read. On receiving an internal/external domain event,
+ * it creates, updates, or deletes the affected {@link
+ * io.plutex.core.ddd.cqrs.entity.query.ReadModel ReadModel} in the query database.
  *
  * <p>A typical {@code Materializer} orchestrates materialization in three steps.
  *
@@ -30,10 +30,10 @@ import io.plutex.core.ddd.usecase.port.in.interactor.UseCase;
  * database only through an {@code Archive}.
  *
  * <p>{@code Materializer}, {@link io.plutex.core.ddd.usecase.port.in.interactor.Reactor Reactor},
- * and {@code Notifier} all extend {@link UseCase} directly and react to internal domain events. A
- * {@code Reactor} applies business rules and may change the write model. A {@code Notifier}
- * publishes the event to other bounded contexts. A {@code Materializer} keeps a read model up to
- * date.
+ * and {@code Notifier} all extend {@link UseCase} directly and react to internal/external domain
+ * events. A {@code Reactor} applies business rules and may change the write model. A {@code
+ * Notifier} publishes the event to other bounded contexts. A {@code Materializer} keeps a read
+ * model up to date.
  *
  * <p>A domain event triggers the {@code Materializer} without a direct call from a {@code Command}.
  * A command therefore need not know which read models depend on it. New read models require no
@@ -45,7 +45,7 @@ import io.plutex.core.ddd.usecase.port.in.interactor.UseCase;
  * idempotently. The {@code ReadModel} carries a deduplication record for this purpose.
  *
  * @param <I> the type parameter for representing a use case input, usually one that carries the
- *     internal domain event to be materialized
+ *     internal/external domain event to be materialized
  * @param <O> the type parameter for representing a use case output; it must be a {@link
  *     DefaultOutput} or one of its subtypes
  * @see Archive
