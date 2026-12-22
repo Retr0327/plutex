@@ -47,7 +47,7 @@ public class MaterializeAuditLogService implements MaterializeAuditLogUseCase {
               new AuditLogProjector.Source(
                   event.tableName(),
                   event.tableId(),
-                  event.action(),
+                  event.action().name(),
                   event.previousSnapshot(),
                   event.snapshot(),
                   event.changedBy(),
