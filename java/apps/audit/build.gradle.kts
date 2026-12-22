@@ -7,7 +7,7 @@ dependencies {
     implementation(project(":libs:core:dbc"))
     implementation(project(":libs:core:ddd"))
     implementation(project(":libs:core:message"))
-    implementation(project(":libs:integration:contract"))
+    implementation(project(":libs:integration:common"))
     implementation(project(":libs:integration:rdb"))
 
     implementation(libs.jackson.annotations)

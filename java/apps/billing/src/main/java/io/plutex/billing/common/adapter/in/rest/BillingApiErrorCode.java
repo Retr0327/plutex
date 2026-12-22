@@ -1,6 +1,6 @@
 package io.plutex.billing.common.adapter.in.rest;
 
-import io.plutex.integration.contract.api.rest.ApiErrorCode;
+import io.plutex.integration.common.api.rest.ApiErrorCode;
 
 public enum BillingApiErrorCode implements ApiErrorCode {
   ORDER_NOT_FOUND(404, "Order not found"),

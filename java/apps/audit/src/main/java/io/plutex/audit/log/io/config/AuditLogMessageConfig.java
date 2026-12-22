@@ -6,7 +6,7 @@ import io.plutex.audit.log.usecase.port.in.MaterializeAuditLogUseCase;
 import io.plutex.core.ddd.usecase.port.inout.domainevent.ExternalDomainEventMapper;
 import io.plutex.core.message.subscription.ConsumerRegistration;
 import io.plutex.core.message.subscription.EventSubscriptions;
-import io.plutex.integration.contract.api.externalevent.domain.audit.ExternalAuditLogEvents;
+import io.plutex.integration.common.api.externalevent.domain.audit.ExternalAuditLogEvents;
 import java.util.Objects;
 import java.util.Set;
 import org.springframework.context.annotation.Bean;

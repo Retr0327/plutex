@@ -9,7 +9,7 @@ import io.plutex.core.ddd.usecase.port.in.interactor.DomainEventDataInput;
 import io.plutex.core.ddd.usecase.port.in.interactor.UseCaseFailureException;
 import io.plutex.core.ddd.usecase.port.inout.domainevent.DomainEventData;
 import io.plutex.core.ddd.usecase.port.inout.domainevent.ExternalDomainEventMapper;
-import io.plutex.integration.contract.api.externalevent.domain.audit.ExternalAuditLogEvents.RecordChanged;
+import io.plutex.integration.common.api.externalevent.domain.audit.ExternalAuditLogEvents.RecordChanged;
 import java.util.Objects;
 
 public class MaterializeAuditLogService implements MaterializeAuditLogUseCase {
