@@ -1,6 +1,6 @@
 plugins {
     id("plutex.spring-conventions")
-    id("plutex.integration-test")
+    id("plutex.mysql-integration-test")
 }
 
 dependencies {
