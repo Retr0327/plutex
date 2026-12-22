@@ -1,0 +1,89 @@
+[versions]
+spring-boot = "4.2.0"
+spring-dependency-management = "1.1.7"
+spotless = "8.11.0"
+google-java-format = "1.36.1"
+pitest-core = "1.22.1"
+pitest-junit5 = "1.2.3"
+
+[libraries]
+# Build logic
+spring-dependency-management-plugin = { module = "io.spring.gradle:dependency-management-plugin", version.ref = "spring-dependency-management" }
+spring-boot-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot" }
+spotless-plugin = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
+pitest-plugin = "info.solidsoft.gradle.pitest:gradle-pitest-plugin:1.19.0"
+
+# Platform
+spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+
+# Standalone
+org-json = "org.json:json:20250517"
+
+# The Spring Boot BOM manages all versions below.
+
+# Spring Boot
+# The two -core aliases avoid Kotlin DSL accessor group collisions.
+spring-boot-core = { module = "org.springframework.boot:spring-boot" }
+spring-boot-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure" }
+spring-boot-devtools = { module = "org.springframework.boot:spring-boot-devtools" }
+spring-boot-persistence = { module = "org.springframework.boot:spring-boot-persistence" }
+
+# Spring Boot Starters
+spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-boot-starter-core = { module = "org.springframework.boot:spring-boot-starter" }
+spring-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
+spring-boot-starter-data-redis = { module = "org.springframework.boot:spring-boot-starter-data-redis" }
+spring-boot-starter-flyway = { module = "org.springframework.boot:spring-boot-starter-flyway" }
+spring-boot-starter-rabbitmq = { module = "org.springframework.boot:spring-boot-starter-rabbitmq" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+spring-boot-starter-validation = { module = "org.springframework.boot:spring-boot-starter-validation" }
+spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
+
+# Spring Framework
+spring-context = { module = "org.springframework:spring-context" }
+spring-jdbc = { module = "org.springframework:spring-jdbc" }
+spring-test = { module = "org.springframework:spring-test" }
+spring-tx = { module = "org.springframework:spring-tx" }
+spring-web = { module = "org.springframework:spring-web" }
+
+# Spring Data
+spring-data-jpa = { module = "org.springframework.data:spring-data-jpa" }
+spring-data-redis = { module = "org.springframework.data:spring-data-redis" }
+
+# Messaging
+spring-amqp = { module = "org.springframework.amqp:spring-amqp" }
+spring-rabbit = { module = "org.springframework.amqp:spring-rabbit" }
+amqp-client = { module = "com.rabbitmq:amqp-client" }
+
+# Jackson
+jackson-core = { module = "tools.jackson.core:jackson-core" }
+# Jackson 3 shares the annotations artifact with Jackson 2.
+jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations" }
+jackson-databind = { module = "tools.jackson.core:jackson-databind" }
+
+# Persistence & Validation
+jakarta-persistence-api = { module = "jakarta.persistence:jakarta.persistence-api" }
+jakarta-validation-api = { module = "jakarta.validation:jakarta.validation-api" }
+
+# Database
+flyway-core = { module = "org.flywaydb:flyway-core" }
+flyway-mysql = { module = "org.flywaydb:flyway-mysql" }
+mysql-connector-java = { module = "com.mysql:mysql-connector-j" }
+
+# Testing
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+mockito-core = { module = "org.mockito:mockito-core" }
+assertj-core = { module = "org.assertj:assertj-core" }
+awaitility = { module = "org.awaitility:awaitility" }
+testcontainers-mysql = { module = "org.testcontainers:testcontainers-mysql" }
+testcontainers-rabbitmq = { module = "org.testcontainers:testcontainers-rabbitmq" }
+
+[bundles]
+jpa = [
+    "jakarta-persistence-api",
+    "spring-boot-persistence",
+    "spring-data-jpa",
+    "spring-tx",
+]
