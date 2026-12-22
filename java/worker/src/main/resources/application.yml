@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: plutex-worker
+  main:
+    web-application-type: none
+  task:
+    scheduling:
+      pool:
+        size: 2
+  jpa:
+    hibernate:
+      ddl-auto: validate
