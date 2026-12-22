@@ -1,7 +1,7 @@
 package io.plutex.core.ddd.model;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -11,190 +11,223 @@ import java.util.function.Predicate;
  * {@code TrackedCollection} tracks the current items in a domain collection and the items that were
  * added, removed, or modified since it was restored.
  *
+ * <p>Items must have a stable identity. The first access checks initial items for duplicate
+ * identities. Call {@link #update} to register in-place changes to a mutable item. Snapshots copy
+ * the lists and retain references to their elements.
+ *
  * @param <T> the type parameter for collection item
  */
 public abstract class TrackedCollection<T> {
   private final TrackedCollectionView<T> readOnlyView = new ReadOnlyView();
-  private List<T> current;
-  private List<T> initial;
-  private List<T> newItems;
-  private List<T> removedItems;
-  private List<T> modifiedItems;
+  private State state;
 
   protected TrackedCollection() {
-    current = new ArrayList<>();
-    initial = new ArrayList<>();
-    newItems = new ArrayList<>();
-    removedItems = new ArrayList<>();
-    modifiedItems = new ArrayList<>();
+    this(List.of());
   }
 
-  protected TrackedCollection(java.util.Collection<T> initial) {
-    this();
-    if (Objects.nonNull(initial)) {
-      this.current = new ArrayList<>(initial);
-      this.initial = new ArrayList<>(initial);
-    }
+  protected TrackedCollection(Collection<T> initial) {
+    state = new State(initial);
   }
 
   protected abstract boolean isSameItem(T left, T right);
 
   public final TrackedCollectionView<T> asReadOnly() {
+    state.validateInitial();
     return readOnlyView;
   }
 
   public List<T> getItems() {
-    return copyOf(current);
+    state.validateInitial();
+    return List.copyOf(state.current);
   }
 
   public List<T> getNewItems() {
-    return copyOf(newItems);
+    state.validateInitial();
+    return List.copyOf(state.newItems);
   }
 
   public List<T> getRemovedItems() {
-    return copyOf(removedItems);
+    state.validateInitial();
+    return List.copyOf(state.removedItems);
   }
 
   public List<T> getModifiedItems() {
-    List<T> currentModifiedItems = new ArrayList<>();
-    for (T item : current) {
-      if (isModified(item)) {
-        currentModifiedItems.add(item);
-      }
+    state.validateInitial();
+    if (state.modifiedItems.size() <= 1) {
+      return List.copyOf(state.modifiedItems);
     }
-    return Collections.unmodifiableList(currentModifiedItems);
+    if (state.modifiedItems.size() == state.current.size()) {
+      return List.copyOf(state.current);
+    }
+    return state.current.stream()
+        .filter(item -> state.indexOf(state.modifiedItems, item) >= 0)
+        .toList();
   }
 
   protected int getSize() {
-    return current.size();
+    state.validateInitial();
+    return state.current.size();
   }
 
   public boolean exists(T item) {
-    return isCurrent(item);
+    return state.currentIndex(item) >= 0;
   }
 
   public Optional<T> find(Predicate<? super T> predicate) {
+    state.validateInitial();
     Objects.requireNonNull(predicate);
-    return current.stream().filter(predicate).findFirst();
+    return state.current.stream().filter(predicate).findFirst();
   }
 
   public void clear() {
-    new ArrayList<>(current).forEach(this::remove);
+    state.validateInitial();
+    new ArrayList<>(state.current).forEach(this::remove);
   }
 
   public boolean hasChanges() {
-    return !newItems.isEmpty() || !removedItems.isEmpty() || !modifiedItems.isEmpty();
+    state.validateInitial();
+    return !state.newItems.isEmpty()
+        || !state.removedItems.isEmpty()
+        || !state.modifiedItems.isEmpty();
   }
 
   public void add(T item) {
-    if (isCurrent(item)) {
+    if (state.currentIndex(item) >= 0) {
       return;
     }
-    if (isRemoved(item)) {
-      removeFrom(removedItems, item);
+
+    if (state.removeFrom(state.removedItems, item)) {
+      state.modifiedItems.add(item);
+    } else {
+      state.newItems.add(item);
     }
-    int modifiedIndex = indexOf(modifiedItems, item);
-    if (modifiedIndex != -1) {
-      modifiedItems.set(modifiedIndex, item);
-    }
-    if (!isNew(item) && !isInitial(item)) {
-      newItems.add(item);
-    }
-    current.add(item);
+    state.current.add(item);
   }
 
   public void remove(T item) {
-    int currentIndex = indexOf(current, item);
-    if (currentIndex == -1) {
+    int index = state.currentIndex(item);
+    if (index < 0) {
       return;
     }
 
-    T removedItem = current.get(currentIndex);
-    removeFrom(current, removedItem);
-    if (isNew(removedItem)) {
-      removeFrom(newItems, removedItem);
+    T removed = state.current.remove(index);
+    if (state.removeFrom(state.newItems, removed)) {
       return;
     }
-    if (!isRemoved(removedItem)) {
-      removedItems.add(removedItem);
-    }
+    state.removeFrom(state.modifiedItems, removed);
+    state.removedItems.add(removed);
   }
 
   public boolean update(T item) {
-    int currentIndex = indexOf(current, item);
-    if (currentIndex == -1) {
+    int index = state.currentIndex(item);
+    if (index < 0) {
       return false;
     }
 
-    current.set(currentIndex, item);
-
-    int newIndex = indexOf(newItems, item);
-    if (newIndex != -1) {
-      newItems.set(newIndex, item);
+    state.current.set(index, item);
+    int newIndex = state.indexOf(state.newItems, item);
+    if (newIndex >= 0) {
+      state.newItems.set(newIndex, item);
       return true;
     }
 
-    int modifiedIndex = indexOf(modifiedItems, item);
-    if (modifiedIndex == -1) {
-      modifiedItems.add(item);
+    int modifiedIndex = state.indexOf(state.modifiedItems, item);
+    if (modifiedIndex < 0) {
+      state.modifiedItems.add(item);
     } else {
-      modifiedItems.set(modifiedIndex, item);
+      state.modifiedItems.set(modifiedIndex, item);
     }
     return true;
   }
 
   public Snapshot<T> createSnapshot() {
-    return new Snapshot<>(current, initial, newItems, removedItems, modifiedItems);
+    return new Snapshot<>(
+        state.current, state.initial, state.newItems, state.removedItems, getModifiedItems());
   }
 
   public void restoreSnapshot(Snapshot<T> snapshot) {
-    Objects.requireNonNull(snapshot);
-    current = new ArrayList<>(snapshot.current());
-    initial = new ArrayList<>(snapshot.initial());
-    newItems = new ArrayList<>(snapshot.newItems());
-    removedItems = new ArrayList<>(snapshot.removedItems());
-    modifiedItems = new ArrayList<>(snapshot.modifiedItems());
+    state = new State(Objects.requireNonNull(snapshot));
   }
 
-  private boolean isModified(T item) {
-    return contains(modifiedItems, item);
-  }
+  private final class State {
+    final List<T> initial;
+    final List<T> current;
+    final List<T> newItems = new ArrayList<>();
+    final List<T> removedItems;
+    final List<T> modifiedItems = new ArrayList<>();
+    boolean needsInitialValidation;
 
-  private boolean isCurrent(T item) {
-    return contains(current, item);
-  }
+    State(Collection<T> source) {
+      initial = Objects.isNull(source) ? List.of() : List.copyOf(source);
+      current = initial.isEmpty() ? new ArrayList<>() : new ArrayList<>(initial);
+      removedItems = new ArrayList<>();
+      needsInitialValidation = initial.size() > 1;
+    }
 
-  private boolean isNew(T item) {
-    return contains(newItems, item);
-  }
+    State(Snapshot<T> snapshot) {
+      initial = snapshot.initial();
+      current = new ArrayList<>(snapshot.current());
+      requireUnique(initial);
+      requireUnique(current);
 
-  private boolean isRemoved(T item) {
-    return contains(removedItems, item);
-  }
+      var missing = new ArrayList<>(initial);
+      for (T item : current) {
+        if (!removeFrom(missing, item)) {
+          newItems.add(item);
+        } else if (indexOf(snapshot.modifiedItems(), item) >= 0) {
+          modifiedItems.add(item);
+        }
+      }
+      requireSameIdentities(newItems, snapshot.newItems(), "newItems");
+      requireSameIdentities(missing, snapshot.removedItems(), "removedItems");
+      requireSameIdentities(modifiedItems, snapshot.modifiedItems(), "modifiedItems");
+      removedItems = new ArrayList<>(snapshot.removedItems());
+    }
 
-  private boolean isInitial(T item) {
-    return contains(initial, item);
-  }
-
-  private boolean contains(List<T> items, T item) {
-    return indexOf(items, item) != -1;
-  }
-
-  private int indexOf(List<T> items, T item) {
-    for (int i = 0; i < items.size(); i++) {
-      if (isSameItem(items.get(i), item)) {
-        return i;
+    void validateInitial() {
+      if (needsInitialValidation) {
+        requireUnique(initial);
+        needsInitialValidation = false;
       }
     }
-    return -1;
-  }
 
-  private void removeFrom(List<T> items, T item) {
-    items.removeIf(candidate -> isSameItem(candidate, item));
-  }
+    int currentIndex(T item) {
+      validateInitial();
+      return indexOf(current, Objects.requireNonNull(item, "item"));
+    }
 
-  private static <T> List<T> copyOf(List<T> items) {
-    return Collections.unmodifiableList(new ArrayList<>(items));
+    int indexOf(List<T> items, T item) {
+      for (int i = 0; i < items.size(); i++) {
+        if (isSameItem(items.get(i), item)) {
+          return i;
+        }
+      }
+      return -1;
+    }
+
+    boolean removeFrom(List<T> items, T item) {
+      int index = indexOf(items, item);
+      if (index < 0) {
+        return false;
+      }
+      items.remove(index);
+      return true;
+    }
+
+    void requireUnique(List<T> items) {
+      for (int i = 1; i < items.size(); i++) {
+        if (indexOf(items, items.get(i)) != i) {
+          throw new IllegalArgumentException("Duplicate item identity");
+        }
+      }
+    }
+
+    void requireSameIdentities(List<T> expected, List<T> actual, String name) {
+      if (expected.size() != actual.size()
+          || expected.stream().anyMatch(item -> indexOf(actual, item) < 0)) {
+        throw new IllegalArgumentException("Inconsistent snapshot " + name);
+      }
+    }
   }
 
   public interface TrackedCollectionView<T> {
@@ -243,11 +276,11 @@ public abstract class TrackedCollection<T> {
       List<T> removedItems,
       List<T> modifiedItems) {
     public Snapshot {
-      current = copyOf(Objects.requireNonNull(current));
-      initial = copyOf(Objects.requireNonNull(initial));
-      newItems = copyOf(Objects.requireNonNull(newItems));
-      removedItems = copyOf(Objects.requireNonNull(removedItems));
-      modifiedItems = copyOf(Objects.requireNonNull(modifiedItems));
+      current = List.copyOf(current);
+      initial = List.copyOf(initial);
+      newItems = List.copyOf(newItems);
+      removedItems = List.copyOf(removedItems);
+      modifiedItems = List.copyOf(modifiedItems);
     }
   }
 }
