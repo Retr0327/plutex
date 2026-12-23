@@ -1,0 +1,213 @@
+name: plutex
+
+x-app-env: &app-env
+  SPRING_DATASOURCE_URL: "jdbc:mysql://${MYSQL_HOST:?required}:${MYSQL_PORT:?required}/${MYSQL_DATABASE:?required}?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC"
+  SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:?required}
+  SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:?required}
+  SPRING_RABBITMQ_HOST: ${RABBITMQ_HOST:?required}
+  SPRING_RABBITMQ_PORT: ${RABBITMQ_PORT:?required}
+  SPRING_RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:?required}
+  SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?required}
+  PLUTEX_MESSAGING_INBOX_REDELIVERYDELAY: ${INBOX_REDELIVERY_DELAY:?required}
+  PLUTEX_MESSAGING_INBOX_BASEBACKOFF: ${INBOX_BASE_BACKOFF:?required}
+  PLUTEX_MESSAGING_INBOX_MAXBACKOFF: ${INBOX_MAX_BACKOFF:?required}
+  PLUTEX_MESSAGING_INBOX_MAXATTEMPTS: ${INBOX_MAX_ATTEMPTS:?required}
+  PLUTEX_MESSAGING_INBOX_MAXERRORLENGTH: ${INBOX_MAX_ERROR_LENGTH:?required}
+
+x-watch-main: &watch-main
+  action: sync+restart
+  initial_sync: true
+
+x-watch-build: &watch-build
+  action: rebuild
+  path: .
+  include:
+    - Dockerfile
+    - .dockerignore
+    - gradlew
+    - gradle/**
+    - gradle.properties
+    - "*.gradle.kts"
+    - build-logic/*.gradle.kts
+    - build-logic/src/main/**
+    - libs/core/common/build.gradle.kts
+    - libs/core/ddd/build.gradle.kts
+    - libs/core/message/build.gradle.kts
+    - libs/integration/common/build.gradle.kts
+    - libs/integration/message/build.gradle.kts
+
+services:
+  api:
+    build: .
+    ports:
+      - "3000:8080"
+    environment:
+      <<: *app-env
+      SPRING_DATA_REDIS_HOST: ${REDIS_HOST:?required}
+      SPRING_DATA_REDIS_PORT: ${REDIS_PORT:?required}
+      SPRING_DATA_REDIS_DATABASE: ${REDIS_DATABASE:?required}
+      SPRING_DATA_REDIS_TIMEOUT: ${REDIS_TIMEOUT:?required}
+      GRADLE_USER_HOME: /home/app/.gradle
+      SPRING_DEVTOOLS_RESTART_ENABLED: "true"
+      SPRING_DEVTOOLS_LIVERELOAD_ENABLED: "true"
+      SPRING_DEVTOOLS_RESTART_POLL_INTERVAL: 2s
+      SPRING_DEVTOOLS_RESTART_QUIET_PERIOD: 1s
+    volumes:
+      - api-gradle-cache:/home/app/.gradle
+    # Start with: docker compose up --build --watch
+    develop:
+      watch:
+        - *watch-build
+        - action: rebuild
+          path: .
+          include:
+            - bootstrap/build.gradle.kts
+            - apps/**/build.gradle.kts
+            - libs/core/dbc/build.gradle.kts
+            - libs/integration/rdb/build.gradle.kts
+            - libs/integration/redis/build.gradle.kts
+        - <<: *watch-main
+          path: ./bootstrap/src/main
+          target: /workspace/bootstrap/src/main
+        - <<: *watch-main
+          path: ./apps/audit/src/main
+          target: /workspace/apps/audit/src/main
+        - <<: *watch-main
+          path: ./apps/billing/src/main
+          target: /workspace/apps/billing/src/main
+        - <<: *watch-main
+          path: ./libs/core/dbc/src/main
+          target: /workspace/libs/core/dbc/src/main
+        - <<: *watch-main
+          path: ./libs/integration/rdb/src/main
+          target: /workspace/libs/integration/rdb/src/main
+        - <<: *watch-main
+          path: ./libs/integration/redis/src/main
+          target: /workspace/libs/integration/redis/src/main
+
+        # Both bootRun tasks depend on these libraries.
+        - &core-common
+          <<: *watch-main
+          path: ./libs/core/common/src/main
+          target: /workspace/libs/core/common/src/main
+        - &core-ddd
+          <<: *watch-main
+          path: ./libs/core/ddd/src/main
+          target: /workspace/libs/core/ddd/src/main
+        - &core-message
+          <<: *watch-main
+          path: ./libs/core/message/src/main
+          target: /workspace/libs/core/message/src/main
+        - &integration-common
+          <<: *watch-main
+          path: ./libs/integration/common/src/main
+          target: /workspace/libs/integration/common/src/main
+        - &integration-message
+          <<: *watch-main
+          path: ./libs/integration/message/src/main
+          target: /workspace/libs/integration/message/src/main
+    depends_on:
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "curl",
+          "-fsS",
+          "--max-time",
+          "3",
+          "http://127.0.0.1:8080/api/actuator/health/readiness",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5m
+    command: ["./gradlew", ":bootstrap:bootRun"]
+
+  worker:
+    build: .
+    environment:
+      <<: *app-env
+      PLUTEX_MESSAGING_INBOX_BATCHSIZE: ${INBOX_RELAY_BATCH_SIZE:-500}
+      PLUTEX_MESSAGING_OUTBOX_BATCHSIZE: ${OUTBOX_RELAY_BATCH_SIZE:-500}
+    develop:
+      watch:
+        - *watch-build
+        - action: rebuild
+          path: ./worker/build.gradle.kts
+        - <<: *watch-main
+          path: ./worker/src/main
+          target: /workspace/worker/src/main
+        - *core-common
+        - *core-ddd
+        - *core-message
+        - *integration-common
+        - *integration-message
+    depends_on:
+      # The API runs Flyway and registers the RabbitMQ consumers before it is ready.
+      api:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    command: ["./gradlew", ":worker:bootRun"]
+
+  redis:
+    image: redis:3
+    restart: always
+    ports:
+      - 6378:6379
+    volumes:
+      - ./docker-volumes/redis:/data
+    healthcheck:
+      test: "redis-cli ping"
+      interval: 3s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  rabbitmq:
+    image: rabbitmq:3.12
+    restart: always
+    volumes:
+      - ./docker-volumes/mqdata:/var/lib/rabbitmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER:?err}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS:?err}
+    ports:
+      - 15672:15672
+      - 5672:5672
+    healthcheck:
+      test: "rabbitmq-diagnostics -q ping"
+      interval: 30s
+      timeout: 30s
+      retries: 5
+      start_period: 5s
+
+  mysql:
+    image: mysql:8.0
+    restart: "always"
+    ports:
+      - 3306:3306
+    volumes:
+      - ./docker-volumes/mysql/data:/var/lib/mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:?err}
+      - MYSQL_USER=${MYSQL_USER:?err}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:?err}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:?err}
+    healthcheck:
+      test: "mysql -u $${MYSQL_USER} -p$${MYSQL_PASSWORD} -h localhost -e 'SELECT 1'"
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  api-gradle-cache:

@@ -1,0 +1,15 @@
+**/.gradle/
+**/build/
+!build-logic/src/main/kotlin/io/plutex/build/
+!build-logic/src/main/kotlin/io/plutex/build/**
+.env
+.env.*
+docker-volumes/
+out/
+.git/
+.idea/
+.settings/
+.classpath
+.project
+*.iml
+*.log
