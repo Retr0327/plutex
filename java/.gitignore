@@ -32,8 +32,6 @@ out/
 /scratch/
 docker-volumes/
 
-.env
-.env.*
 !.env.example
 application-local.yml
 application-local.properties
