@@ -1,8 +1,8 @@
 package io.plutex.audit.log.io.config;
 
 import io.plutex.audit.common.adapter.in.messaging.AuditMessagingQueues;
-import io.plutex.audit.log.adapter.in.message.external.MaterializeAuditLogWhenRecordChangedMessageController;
-import io.plutex.audit.log.usecase.port.in.MaterializeAuditLogUseCase;
+import io.plutex.audit.log.adapter.in.message.external.ProcessRecordChangedMessageController;
+import io.plutex.audit.log.usecase.port.in.WhenRecordChangedAppendAuditLogMaterializer;
 import io.plutex.core.ddd.usecase.port.inout.domainevent.ExternalDomainEventMapper;
 import io.plutex.core.message.subscription.ConsumerRegistration;
 import io.plutex.core.message.subscription.EventSubscriptions;
@@ -21,15 +21,17 @@ public class AuditLogMessageConfig {
   }
 
   @Bean
-  public ConsumerRegistration notifyAuditLogOnExternalEventConsumer(
-      MaterializeAuditLogUseCase materializeAuditLogUseCase) {
+  public ConsumerRegistration recordChangedForAuditLogConsumer(
+      WhenRecordChangedAppendAuditLogMaterializer materializer) {
+
     var subscription =
         EventSubscriptions.external(
-            AuditMessagingQueues.ExternalDomainEvent.NOTIFY_AUDIT_LOG,
+            AuditMessagingQueues.ExternalDomainEvent.LOG_APPEND,
             externalDomainEventMapper,
             Set.of(ExternalAuditLogEvents.RecordChanged.class));
-    var controller =
-        new MaterializeAuditLogWhenRecordChangedMessageController(materializeAuditLogUseCase);
+
+    var controller = new ProcessRecordChangedMessageController(materializer);
+
     return new ConsumerRegistration(subscription, controller);
   }
 }

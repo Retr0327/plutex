@@ -2,7 +2,7 @@ package io.plutex.audit.log.usecase.service;
 
 import io.plutex.audit.log.entity.query.AuditLog;
 import io.plutex.audit.log.entity.query.AuditLogProjector;
-import io.plutex.audit.log.usecase.port.in.MaterializeAuditLogUseCase;
+import io.plutex.audit.log.usecase.port.in.WhenRecordChangedAppendAuditLogMaterializer;
 import io.plutex.core.dbc.Contract;
 import io.plutex.core.ddd.cqrs.usecase.query.Archive;
 import io.plutex.core.ddd.usecase.port.in.interactor.DomainEventDataInput;
@@ -12,12 +12,13 @@ import io.plutex.core.ddd.usecase.port.inout.domainevent.ExternalDomainEventMapp
 import io.plutex.integration.common.api.externalevent.domain.audit.ExternalAuditLogEvents.RecordChanged;
 import java.util.Objects;
 
-public class MaterializeAuditLogService implements MaterializeAuditLogUseCase {
+public class AppendAuditLogWhenRecordChangedService
+    implements WhenRecordChangedAppendAuditLogMaterializer {
   private final Archive<AuditLog, Long> auditLogArchive;
   private final AuditLogProjector auditLogProjector;
   private final ExternalDomainEventMapper externalDomainEventMapper;
 
-  public MaterializeAuditLogService(
+  public AppendAuditLogWhenRecordChangedService(
       Archive<AuditLog, Long> auditLogArchive,
       AuditLogProjector auditLogProjector,
       ExternalDomainEventMapper externalDomainEventMapper) {
@@ -27,11 +28,11 @@ public class MaterializeAuditLogService implements MaterializeAuditLogUseCase {
   }
 
   @Override
-  public MaterializeAuditLogOutput execute(DomainEventDataInput input) {
+  public WhenRecordChangedAppendAuditLogMaterializerOutput execute(DomainEventDataInput input) {
     Contract.requireNotNull("input", input);
     Contract.requireNotNull("event", input.getEvent());
 
-    var output = MaterializeAuditLogOutput.create();
+    var output = WhenRecordChangedAppendAuditLogMaterializerOutput.create();
     DomainEventData domainEventData = input.getEvent();
     try {
       if (!externalDomainEventMapper

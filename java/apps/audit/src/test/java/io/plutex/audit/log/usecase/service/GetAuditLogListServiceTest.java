@@ -7,7 +7,7 @@ import io.plutex.audit.log.usecase.port.AuditLogDto;
 import io.plutex.audit.log.usecase.port.in.AuditLogUseCaseErrorCode;
 import io.plutex.audit.log.usecase.port.in.GetAuditLogListUseCase;
 import io.plutex.audit.log.usecase.port.in.GetAuditLogListUseCase.GetAuditLogListInput;
-import io.plutex.audit.log.usecase.port.in.MaterializeAuditLogUseCase;
+import io.plutex.audit.log.usecase.port.in.WhenRecordChangedAppendAuditLogMaterializer;
 import io.plutex.audit.testing.AuditUseCaseTest;
 import io.plutex.audit.testing.WithAuditLog;
 import io.plutex.core.dbc.PreconditionViolationException;
@@ -32,7 +32,7 @@ class GetAuditLogListServiceTest {
   private GetAuditLogListUseCase getAuditLogList;
 
   @Autowired
-  private MaterializeAuditLogUseCase materializeAuditLog;
+  private WhenRecordChangedAppendAuditLogMaterializer materializeAuditLog;
 
   @Autowired
   private ExternalDomainEventMapper externalEventMapper;

@@ -7,7 +7,7 @@ public class AuditMessagingQueues {
 
   public static final class ExternalDomainEvent {
     private static final String BASE = DOMAIN + "external.";
-    public static final String NOTIFY_AUDIT_LOG = BASE + "notify-log";
+    public static final String LOG_APPEND = BASE + "log.append";
 
     private ExternalDomainEvent() {}
   }

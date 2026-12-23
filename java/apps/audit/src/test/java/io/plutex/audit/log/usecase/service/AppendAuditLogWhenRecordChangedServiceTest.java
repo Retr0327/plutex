@@ -1,13 +1,13 @@
 package io.plutex.audit.log.usecase.service;
 
-import static io.plutex.audit.common.adapter.in.messaging.AuditMessagingQueues.ExternalDomainEvent.NOTIFY_AUDIT_LOG;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.plutex.audit.common.adapter.in.messaging.AuditMessagingQueues;
 import io.plutex.audit.log.entity.query.AuditLog;
 import io.plutex.audit.log.entity.query.FieldChange;
 import io.plutex.audit.log.entity.query.Table;
-import io.plutex.audit.log.usecase.port.in.MaterializeAuditLogUseCase;
+import io.plutex.audit.log.usecase.port.in.WhenRecordChangedAppendAuditLogMaterializer;
 import io.plutex.audit.testing.AuditUseCaseTest;
 import io.plutex.audit.testing.WithAuditLog;
 import io.plutex.core.dbc.PreconditionViolationException;
@@ -34,13 +34,13 @@ import org.springframework.test.jdbc.JdbcTestUtils;
 
 @AuditUseCaseTest
 @WithAuditLog
-class MaterializeAuditLogServiceTest {
+class AppendAuditLogWhenRecordChangedServiceTest {
   private static final Instant CREATED_AT = Instant.parse("2026-01-15T08:00:00.123Z");
   private static final String PENDING = "{\"status\":\"PENDING\"}";
   private static final String PAID = "{\"status\":\"PAID\"}";
 
   @Autowired
-  private MaterializeAuditLogUseCase materializeAuditLog;
+  private WhenRecordChangedAppendAuditLogMaterializer materializeAuditLog;
 
   @Autowired
   private ExternalDomainEventMapper externalEventMapper;
@@ -172,7 +172,7 @@ class MaterializeAuditLogServiceTest {
     var event = orderInserted();
     publisher.publish(event);
     broker.drain();
-    inbox.assertProcessed(event.id(), NOTIFY_AUDIT_LOG);
+    inbox.assertProcessed(event.id(), AuditMessagingQueues.ExternalDomainEvent.LOG_APPEND);
     assertThat(auditLogCount()).isOne();
 
     // When the broker delivers the same event ID again
@@ -180,7 +180,7 @@ class MaterializeAuditLogServiceTest {
     broker.drain();
 
     // Then the inbox prevents a second entry for that change
-    inbox.assertProcessed(event.id(), NOTIFY_AUDIT_LOG);
+    inbox.assertProcessed(event.id(), AuditMessagingQueues.ExternalDomainEvent.LOG_APPEND);
     assertThat(auditLogCount()).isOne();
   }
 

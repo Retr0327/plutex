@@ -3,10 +3,10 @@ package io.plutex.audit.log.io.config;
 import io.plutex.audit.log.entity.query.AuditLog;
 import io.plutex.audit.log.entity.query.AuditLogProjector;
 import io.plutex.audit.log.usecase.port.in.GetAuditLogListUseCase;
-import io.plutex.audit.log.usecase.port.in.MaterializeAuditLogUseCase;
+import io.plutex.audit.log.usecase.port.in.WhenRecordChangedAppendAuditLogMaterializer;
 import io.plutex.audit.log.usecase.port.out.projection.AuditLogDtoProjection;
+import io.plutex.audit.log.usecase.service.AppendAuditLogWhenRecordChangedService;
 import io.plutex.audit.log.usecase.service.GetAuditLogListService;
-import io.plutex.audit.log.usecase.service.MaterializeAuditLogService;
 import io.plutex.core.ddd.cqrs.usecase.query.Archive;
 import io.plutex.core.ddd.usecase.port.inout.domainevent.ExternalDomainEventMapper;
 import org.springframework.context.annotation.Bean;
@@ -26,11 +26,11 @@ public class AuditLogUseCaseConfig {
   }
 
   @Bean
-  public MaterializeAuditLogUseCase materializeAuditLogUseCase(
+  public WhenRecordChangedAppendAuditLogMaterializer materializeAuditLogUseCase(
       Archive<AuditLog, Long> auditLogArchive,
       AuditLogProjector auditLogProjector,
       ExternalDomainEventMapper externalDomainEventMapper) {
-    return new MaterializeAuditLogService(
+    return new AppendAuditLogWhenRecordChangedService(
         auditLogArchive, auditLogProjector, externalDomainEventMapper);
   }
 }
