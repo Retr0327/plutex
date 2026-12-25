@@ -28,6 +28,6 @@ public class GetOrderService implements GetOrderUseCase {
     if (projectionResult.isEmpty()) {
       return output.fail().setErrorCode(OrderUseCaseErrorCode.ORDER_NOT_FOUND);
     }
-    return output.succeed().setId(input.getOrderId()).setOrder(projectionResult.get());
+    return output.succeed().setId(input.getOrderId()).setDto(projectionResult.get());
   }
 }

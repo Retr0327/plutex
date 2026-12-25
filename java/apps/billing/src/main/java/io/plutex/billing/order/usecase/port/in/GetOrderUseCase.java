@@ -31,7 +31,7 @@ public interface GetOrderUseCase
       return dto;
     }
 
-    public GetOrderOutput setOrder(OrderDto dto) {
+    public GetOrderOutput setDto(OrderDto dto) {
       this.dto = dto;
       return this;
     }
