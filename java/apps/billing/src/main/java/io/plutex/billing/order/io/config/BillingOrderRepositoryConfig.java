@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
-public class BillingOrderRepositoryInjection {
+public class BillingOrderRepositoryConfig {
   @Bean
   public OrderRepositoryPeer orderRepositoryPeer(
       OrderJpaRepository orderJpaRepository, OrderItemJpaRepository orderItemJpaRepository) {

@@ -24,7 +24,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
-public class BillingOrderUseCaseInjection {
+public class BillingOrderUseCaseConfig {
   @Bean
   public GetOrderUseCase getOrderUseCase(OrderDtoProjection orderDtoProjection) {
     return new GetOrderService(orderDtoProjection);
