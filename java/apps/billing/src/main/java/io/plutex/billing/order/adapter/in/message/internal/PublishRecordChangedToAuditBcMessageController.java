@@ -1,4 +1,4 @@
-package io.plutex.billing.order.adapter.in.messaging.internal;
+package io.plutex.billing.order.adapter.in.message.internal;
 
 import io.plutex.billing.order.entity.OrderEvents;
 import io.plutex.billing.order.usecase.port.in.WhenOrderCreatedPublishRecordChangedNotifier;

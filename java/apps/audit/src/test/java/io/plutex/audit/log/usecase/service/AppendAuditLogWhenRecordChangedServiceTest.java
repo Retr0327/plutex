@@ -3,7 +3,7 @@ package io.plutex.audit.log.usecase.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.plutex.audit.common.adapter.in.messaging.AuditMessagingQueues;
+import io.plutex.audit.common.adapter.in.message.AuditMessagingQueues;
 import io.plutex.audit.log.entity.query.AuditLog;
 import io.plutex.audit.log.entity.query.FieldChange;
 import io.plutex.audit.log.entity.query.Table;

@@ -1,8 +1,8 @@
 package io.plutex.billing.order.io.config;
 
-import io.plutex.billing.common.adapter.in.messaging.BillingMessagingQueues;
+import io.plutex.billing.common.adapter.in.message.BillingMessagingQueues;
 import io.plutex.billing.common.io.config.BillingDomainEventMapperConfig;
-import io.plutex.billing.order.adapter.in.messaging.internal.PublishRecordChangedToAuditBcMessageController;
+import io.plutex.billing.order.adapter.in.message.internal.PublishRecordChangedToAuditBcMessageController;
 import io.plutex.billing.order.entity.OrderEvents;
 import io.plutex.billing.order.usecase.port.in.WhenOrderCreatedPublishRecordChangedNotifier;
 import io.plutex.billing.order.usecase.port.in.WhenOrderPaidPublishRecordChangedNotifier;

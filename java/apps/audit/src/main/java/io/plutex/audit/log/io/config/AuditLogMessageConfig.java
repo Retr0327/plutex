@@ -1,6 +1,6 @@
 package io.plutex.audit.log.io.config;
 
-import io.plutex.audit.common.adapter.in.messaging.AuditMessagingQueues;
+import io.plutex.audit.common.adapter.in.message.AuditMessagingQueues;
 import io.plutex.audit.log.adapter.in.message.external.ProcessRecordChangedMessageController;
 import io.plutex.audit.log.usecase.port.in.WhenRecordChangedAppendAuditLogMaterializer;
 import io.plutex.core.ddd.usecase.port.inout.domainevent.ExternalDomainEventMapper;

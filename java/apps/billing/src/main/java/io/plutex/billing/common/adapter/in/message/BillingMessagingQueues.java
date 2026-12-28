@@ -1,4 +1,4 @@
-package io.plutex.billing.common.adapter.in.messaging;
+package io.plutex.billing.common.adapter.in.message;
 
 public class BillingMessagingQueues {
   private static final String DOMAIN = "billing.";

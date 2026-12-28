@@ -1,8 +1,8 @@
 package io.plutex.billing.invoice.usecase.service;
 
-import static io.plutex.billing.common.adapter.in.messaging.BillingMessagingQueues.InternalDomainEvent.INVOICE_PUBLISH_RECORD_CHANGED;
-import static io.plutex.billing.common.adapter.in.messaging.BillingMessagingQueues.InternalDomainEvent.INVOICE_SYNC_FROM_ORDER;
-import static io.plutex.billing.common.adapter.in.messaging.BillingMessagingQueues.InternalDomainEvent.ORDER_PUBLISH_RECORD_CHANGED;
+import static io.plutex.billing.common.adapter.in.message.BillingMessagingQueues.InternalDomainEvent.INVOICE_PUBLISH_RECORD_CHANGED;
+import static io.plutex.billing.common.adapter.in.message.BillingMessagingQueues.InternalDomainEvent.INVOICE_SYNC_FROM_ORDER;
+import static io.plutex.billing.common.adapter.in.message.BillingMessagingQueues.InternalDomainEvent.ORDER_PUBLISH_RECORD_CHANGED;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 

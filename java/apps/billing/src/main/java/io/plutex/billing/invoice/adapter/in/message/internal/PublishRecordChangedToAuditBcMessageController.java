@@ -1,4 +1,4 @@
-package io.plutex.billing.invoice.adapter.in.messaging.internal;
+package io.plutex.billing.invoice.adapter.in.message.internal;
 
 import io.plutex.billing.invoice.entity.InvoiceEvents;
 import io.plutex.billing.invoice.usecase.port.in.WhenInvoiceCreatedPublishRecordChangedNotifier;

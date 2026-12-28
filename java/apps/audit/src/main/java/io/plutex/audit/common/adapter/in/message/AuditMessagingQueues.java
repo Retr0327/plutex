@@ -1,4 +1,4 @@
-package io.plutex.audit.common.adapter.in.messaging;
+package io.plutex.audit.common.adapter.in.message;
 
 public class AuditMessagingQueues {
   private static final String DOMAIN = "audit.";
