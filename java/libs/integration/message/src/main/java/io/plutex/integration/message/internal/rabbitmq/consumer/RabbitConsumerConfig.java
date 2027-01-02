@@ -4,7 +4,7 @@ import com.rabbitmq.client.ConnectionFactory;
 import io.plutex.core.ddd.usecase.port.inout.domainevent.DomainEventData;
 import io.plutex.core.message.broker.adapter.in.consumer.RabbitMQMessageConsumer;
 import io.plutex.core.message.subscription.ConsumerRegistration;
-import io.plutex.integration.message.internal.inbox.api.InboxMessageControllerFactory;
+import io.plutex.integration.message.api.inbox.InboxMessageControllerFactory;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;

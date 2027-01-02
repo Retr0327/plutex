@@ -1,4 +1,4 @@
-package io.plutex.integration.message.internal.inbox.api;
+package io.plutex.integration.message.api.inbox;
 
 import io.plutex.core.ddd.usecase.port.inout.domainevent.DomainEventData;
 import io.plutex.core.message.broker.adapter.in.consumer.Delivery;

@@ -2,8 +2,8 @@ package io.plutex.integration.message.internal.inbox.internal;
 
 import io.plutex.core.ddd.usecase.port.inout.messaging.DomainEventDataPublisher;
 import io.plutex.integration.common.api.env.Env;
+import io.plutex.integration.message.api.inbox.InboxMessageControllerFactory;
 import io.plutex.integration.message.api.inbox.RelayInbox;
-import io.plutex.integration.message.internal.inbox.api.InboxMessageControllerFactory;
 import io.plutex.integration.message.internal.inbox.internal.persistence.jpa.InboxJpaRepository;
 import io.plutex.integration.message.internal.inbox.internal.service.RelayInboxService;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;

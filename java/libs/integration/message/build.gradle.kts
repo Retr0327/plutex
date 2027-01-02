@@ -5,10 +5,10 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":libs:core:ddd"))
-    implementation(project(":libs:core:message"))
-    implementation(project(":libs:integration:common"))
+    api(project(":libs:core:ddd"))
+    api(project(":libs:core:message"))
 
+    implementation(project(":libs:integration:common"))
     implementation(libs.amqp.client)
     implementation(libs.bundles.jpa)
     implementation(libs.spring.amqp)

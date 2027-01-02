@@ -1,15 +1,17 @@
 package io.plutex.integration.message.internal.inbox.internal.persistence.entity;
 
+import io.plutex.integration.message.api.inbox.InboxStatusCode;
+
 public enum InboxStatus {
-  PENDING(1),
-  PROCESSED(2),
-  RETRY_WAIT(3),
-  QUARANTINED(4);
+  PENDING(InboxStatusCode.PENDING),
+  PROCESSED(InboxStatusCode.PROCESSED),
+  RETRY_WAIT(InboxStatusCode.RETRY_WAIT),
+  QUARANTINED(InboxStatusCode.QUARANTINED);
 
   private final int value;
 
-  InboxStatus(int value) {
-    this.value = value;
+  InboxStatus(InboxStatusCode code) {
+    this.value = code.getValue();
   }
 
   public int getValue() {

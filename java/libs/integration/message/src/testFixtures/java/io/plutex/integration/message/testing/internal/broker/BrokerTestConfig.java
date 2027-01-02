@@ -10,7 +10,7 @@ import io.plutex.core.message.broker.adapter.out.publisher.GenericDomainEventDat
 import io.plutex.core.message.broker.io.messagebroker.InMemoryMessageBroker;
 import io.plutex.core.message.subscription.ConsumerRegistration;
 import io.plutex.core.message.subscription.EventSubscription.Kind;
-import io.plutex.integration.message.internal.inbox.api.InboxMessageControllerFactory;
+import io.plutex.integration.message.api.inbox.InboxMessageControllerFactory;
 import io.plutex.integration.message.testing.api.broker.TestMessageBroker;
 import java.util.Objects;
 import org.springframework.beans.factory.ObjectProvider;

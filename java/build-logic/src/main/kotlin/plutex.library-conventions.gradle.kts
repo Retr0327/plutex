@@ -72,8 +72,7 @@ if (project.path.startsWith(":libs:integration:")) {
         }
         exposeApiJar("testFixturesApiElements", testFixturesApiJar)
 
-        // The fixtures plugin makes our own tests consume our published variants, too.
-        fixtures.compileClasspath += mainClasses
+        // Fixtures compile against apiJar. Only same-module tests need both sets of internals.
         sourceSets.test {
             compileClasspath += mainClasses + fixtureClasses
         }

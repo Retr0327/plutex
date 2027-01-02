@@ -1,6 +1,6 @@
 package io.plutex.integration.message.testing.internal.inbox;
 
-import io.plutex.integration.message.internal.inbox.internal.persistence.entity.InboxStatus;
+import io.plutex.integration.message.api.inbox.InboxStatusCode;
 import io.plutex.integration.message.testing.api.inbox.InboxAssertions;
 import java.util.List;
 import java.util.Objects;
@@ -22,7 +22,8 @@ final class JdbcInboxAssertions implements InboxAssertions {
         eventId,
         consumer,
         "PROCESSED with completed_at",
-        entry -> entry.status() == InboxStatus.PROCESSED && Objects.nonNull(entry.completedAt()));
+        entry ->
+            entry.status() == InboxStatusCode.PROCESSED && Objects.nonNull(entry.completedAt()));
   }
 
   @Override
@@ -32,7 +33,7 @@ final class JdbcInboxAssertions implements InboxAssertions {
         consumer,
         "RETRY_WAIT with next_retry_at and attempt_count=" + attemptCount,
         entry ->
-            entry.status() == InboxStatus.RETRY_WAIT
+            entry.status() == InboxStatusCode.RETRY_WAIT
                 && Objects.nonNull(entry.nextRetryAt())
                 && entry.attemptCount() == attemptCount);
   }
@@ -44,7 +45,7 @@ final class JdbcInboxAssertions implements InboxAssertions {
         consumer,
         "QUARANTINED with quarantined_at and attempt_count=" + attemptCount,
         entry ->
-            entry.status() == InboxStatus.QUARANTINED
+            entry.status() == InboxStatusCode.QUARANTINED
                 && Objects.nonNull(entry.quarantinedAt())
                 && entry.attemptCount() == attemptCount);
   }
@@ -77,7 +78,7 @@ final class JdbcInboxAssertions implements InboxAssertions {
         """,
         (row, index) ->
             new Entry(
-                InboxStatus.fromValue(row.getInt("status")),
+                InboxStatusCode.fromValue(row.getInt("status")),
                 row.getInt("attempt_count"),
                 row.getObject("completed_at", Long.class),
                 row.getObject("next_retry_at", Long.class),
@@ -87,7 +88,7 @@ final class JdbcInboxAssertions implements InboxAssertions {
   }
 
   private record Entry(
-      InboxStatus status,
+      InboxStatusCode status,
       int attemptCount,
       Long completedAt,
       Long nextRetryAt,
