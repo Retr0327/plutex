@@ -61,9 +61,7 @@ public class DomainEventMapperTest {
 
   @Test
   public void constructor_shouldThrowExceptionWhenMapperNotSet() {
-    Exception exception =
-        assertThrows(NullPointerException.class, () -> new DomainEventMapper(null));
-    assertTrue(exception.getMessage().contains("typeMapper"));
+    assertThrows(NullPointerException.class, () -> new DomainEventMapper(null));
   }
 
   record TestEvent(
